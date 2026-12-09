@@ -30,33 +30,47 @@ const services = [
 
 const projects = [
   {
+    slug: 'manyeta-health-post',
     image: '/images/health-post.jpg',
     imageAlt: 'Completed community health post',
     category: 'Community infrastructure',
     title: 'Manyeta Health Post',
+    detailTitle: 'Construction of Manyeta Health Post',
+    description: 'Construction of Manyeta Health Post for Rufunsa Town Council, listed in the company profile as a 2024 project.',
+    scope: 'Construction of Manyeta Health Post',
     client: 'Rufunsa Town Council',
     year: '2024',
     className: 'project-card--health',
   },
   {
+    slug: 'water-scheme',
     image: '/images/water-scheme.jpg',
     imageAlt: 'Water scheme construction and supply work',
     category: 'Water & sanitation',
     title: 'Water scheme supply & construction',
+    detailTitle: 'Supply & Construction Water Scheme',
+    description: 'A water scheme supply and construction project listed in the company profile for Kawambwa Town Council.',
+    scope: 'Supply and construction of a water scheme',
     client: 'Kawambwa Town Council',
     year: '2023',
     className: 'project-card--water',
   },
   {
+    slug: 'mwami-hospital-water-works',
     image: '/images/water-tower.jpg',
     imageAlt: 'Elevated water tank and supporting tower',
     category: 'Water infrastructure',
     title: 'Pumps & borehole rehabilitation',
-    client: 'Eastern Water & Sanitation Company',
+    detailTitle: 'Pumps, borehole and tank works at Mwami Adventist Hospital',
+    description: 'The project reference covers pump supply, borehole equipping and tank rehabilitation at Mwami Adventist Hospital in Chipata.',
+    scope: 'Supply of pumps, borehole equipping, and rehabilitation of the tank at Mwami Adventist Hospital in Chipata',
+    client: 'Eastern Water & Sanitation Company Limited',
     year: '2025',
     className: 'project-card--borehole',
   },
 ]
+
+type Project = (typeof projects)[number]
 
 const clients = [
   'Ministry of Health',
@@ -64,13 +78,44 @@ const clients = [
   'Ministry of Housing & Infrastructure',
   'Ministry of Home Affairs',
   'Zambia National Service',
-  'ZESCO',
+  'Zambia Electricity Supply Corporation (ZESCO)',
   'Mopani Copper Mines',
-  'World Health Organization',
-  'Eastern Water & Sanitation Company',
-  'Lusaka Water & Sanitation Company',
-  'Probase Zambia',
+  'World Health Organization (WHO)',
+  'Eastern Water & Sanitation Company Limited',
+  'Lusaka Water & Sanitation Company Limited',
+  'Probase Zambia Limited',
   'Zambia National Public Health Institute',
+]
+
+const values = [
+  {
+    number: '01',
+    id: 'integrity',
+    title: 'Integrity',
+    summary: 'Honest relationships and the highest ethical standards in every engagement.',
+    details: 'Platinum Stone upholds high ethical standards in its business dealings. Honesty and respect for customers guide how the company works and makes decisions.',
+  },
+  {
+    number: '02',
+    id: 'quality',
+    title: 'Quality',
+    summary: 'Careful work, reliable products and excellence at every stage.',
+    details: 'The company aims to deliver excellence in every product, service and project. Its profile describes quality as a strategic investment, never a compromise.',
+  },
+  {
+    number: '03',
+    id: 'teamwork',
+    title: 'Teamwork',
+    summary: 'Working closely with clients, partners and our people to deliver together.',
+    details: 'Platinum Stone values collaboration to achieve shared goals and superior results. The profile also connects teamwork with creativity, innovation and quality-driven work.',
+  },
+  {
+    number: '04',
+    id: 'commitment',
+    title: 'Commitment',
+    summary: 'Focused on client expectations, safe delivery and continuous improvement.',
+    details: 'The company dedicates itself to meeting client expectations and continuously improving its services, with a broader focus on delivering value, efficiency and sustainability.',
+  },
 ]
 
 function BrandMark() {
@@ -161,6 +206,8 @@ const pagePaths = {
 
 type Page = keyof typeof pagePaths
 
+type RouteState = { page: Page | null; project: Project | null }
+
 const pageTitles: Record<Page, string> = {
   home: 'Platinum Stone Limited | Built on Trust',
   about: 'About | Platinum Stone Limited',
@@ -176,9 +223,17 @@ function getPage(pathname: string): Page | null {
   return entry ? (entry[0] as Page) : null
 }
 
-function getInitialPage(): Page | null {
-  const page = getPage(window.location.pathname)
-  if (page !== 'home' || !window.location.hash) return page
+function getRoute(pathname: string): RouteState {
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/'
+  const project = projects.find(({ slug }) => normalizedPath === `/projects/${slug}`)
+  if (project) return { page: 'projects', project }
+
+  return { page: getPage(normalizedPath), project: null }
+}
+
+function getInitialRoute(): RouteState {
+  const route = getRoute(window.location.pathname)
+  if (route.page !== 'home' || !window.location.hash) return route
 
   const legacyHashPages: Record<string, Page> = {
     '#about': 'about',
@@ -187,16 +242,21 @@ function getInitialPage(): Page | null {
     '#values': 'about',
     '#contact': 'contact',
   }
-  return legacyHashPages[window.location.hash] ?? page
+  const page = legacyHashPages[window.location.hash]
+  return page ? { page, project: null } : route
 }
 
 function App() {
-  const [page, setPage] = useState<Page | null>(getInitialPage)
+  const [route, setRoute] = useState<RouteState>(getInitialRoute)
+  const { page, project } = route
   const [menuOpen, setMenuOpen] = useState(false)
+  const [expandedValue, setExpandedValue] = useState<string | null>(null)
+  const [selectedClient, setSelectedClient] = useState<string | null>(null)
+  const selectedClientProject = projects.find(({ client }) => client === selectedClient)
 
   useEffect(() => {
     const handlePopState = () => {
-      setPage(getPage(window.location.pathname))
+      setRoute(getRoute(window.location.pathname))
       setMenuOpen(false)
     }
 
@@ -211,7 +271,9 @@ function App() {
       return
     }
 
-    document.title = pageTitles[page]
+    document.title = project
+      ? `${project.title} | Projects | Platinum Stone Limited`
+      : pageTitles[page]
     if (window.location.hash) {
       requestAnimationFrame(() => {
         document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView()
@@ -242,7 +304,7 @@ function App() {
     })
 
     return () => observer.disconnect()
-  }, [page])
+  }, [page, project])
 
   const handleNavigation = (event: MouseEvent<HTMLElement>) => {
     const target = event.target
@@ -252,15 +314,15 @@ function App() {
     if (!link || link.target === '_blank') return
 
     const url = new URL(link.href)
-    const nextPage = getPage(url.pathname)
-    if (url.origin !== window.location.origin || !nextPage) return
+    const nextRoute = getRoute(url.pathname)
+    if (url.origin !== window.location.origin || !nextRoute.page) return
 
     if (url.pathname === window.location.pathname) {
       if (!url.hash) event.preventDefault()
     } else {
       event.preventDefault()
       window.history.pushState(null, '', `${url.pathname}${url.hash}`)
-      setPage(nextPage)
+      setRoute(nextRoute)
     }
     setMenuOpen(false)
   }
@@ -451,21 +513,32 @@ function App() {
                   </a>
                 </div>
                 <div className="values-list">
-                  {[
-                    ['01', 'Integrity', 'Honest relationships and the highest ethical standards in every engagement.'],
-                    ['02', 'Quality', 'Careful work, reliable products and excellence at every stage.'],
-                    ['03', 'Teamwork', 'Working closely with clients, partners and our people to deliver together.'],
-                    ['04', 'Commitment', 'Focused on client expectations, safe delivery and continuous improvement.'],
-                  ].map(([number, title, description]) => (
-                    <article className="value-item reveal" key={number}>
-                      <span className="value-index">{number}</span>
-                      <div>
-                        <h3>{title}</h3>
-                        <p>{description}</p>
-                      </div>
-                      <span className="value-symbol" aria-hidden="true">+</span>
-                    </article>
-                  ))}
+                  {values.map((value) => {
+                    const isExpanded = expandedValue === value.id
+                    const detailId = `value-detail-${value.id}`
+
+                    return (
+                      <article className={`value-item reveal${isExpanded ? ' is-expanded' : ''}`} key={value.id}>
+                        <button
+                          className="value-trigger"
+                          type="button"
+                          aria-expanded={isExpanded}
+                          aria-controls={detailId}
+                          onClick={() => setExpandedValue(isExpanded ? null : value.id)}
+                        >
+                          <span className="value-index">{value.number}</span>
+                          <span className="value-trigger-copy">
+                            <span className="value-title">{value.title}</span>
+                            <span className="value-summary">{value.summary}</span>
+                          </span>
+                          <span className={`value-symbol${isExpanded ? ' is-open' : ''}`} aria-hidden="true">+</span>
+                        </button>
+                        <div className="value-detail" id={detailId} hidden={!isExpanded}>
+                          <p>{value.details}</p>
+                        </div>
+                      </article>
+                    )
+                  })}
                 </div>
               </div>
             </section>
@@ -508,7 +581,7 @@ function App() {
           </section>
         )}
 
-        {page === 'projects' && (
+        {page === 'projects' && !project && (
           <section className="projects-section section-pad">
             <div className="page-wrap">
               <div className="section-heading section-heading--projects reveal">
@@ -523,27 +596,74 @@ function App() {
               </div>
 
               <div className="project-grid">
-                {projects.map((project) => (
-                  <article
-                    className={`project-card ${project.className} reveal`}
-                    key={project.title}
+                {projects.map((item) => (
+                  <a
+                    className={`project-card ${item.className} reveal`}
+                    href={`/projects/${item.slug}`}
+                    aria-label={`View project details: ${item.title}`}
+                    key={item.slug}
                   >
                     <div className="project-image-wrap">
-                      <img src={project.image} alt={project.imageAlt} loading="lazy" />
-                      <span className="project-year">{project.year}</span>
+                      <img src={item.image} alt={item.imageAlt} loading="lazy" />
+                      <span className="project-year">{item.year}</span>
                       <span className="project-arrow" aria-hidden="true"><ArrowIcon diagonal /></span>
                     </div>
                     <div className="project-info">
-                      <span className="project-category">{project.category}</span>
-                      <h2>{project.title}</h2>
-                      <p>{project.client}</p>
+                      <span className="project-category">{item.category}</span>
+                      <h2>{item.title}</h2>
+                      <p>{item.client}</p>
                     </div>
-                  </article>
+                  </a>
                 ))}
               </div>
               <div className="projects-footnote">
                 <span className="gold-dot" />
                 <p>Projects and client references shown as listed in the 2025 company profile.</p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {page === 'projects' && project && (
+          <section className="project-detail-section section-pad">
+            <div className="page-wrap">
+              <a className="project-back-link" href={pagePaths.projects}>
+                <ArrowIcon /> All projects
+              </a>
+              <div className="project-detail-grid">
+                <div className="project-detail-image reveal">
+                  <img src={project.image} alt={project.imageAlt} />
+                  <span className="project-year">{project.year}</span>
+                </div>
+                <div className="project-detail-copy reveal">
+                  <p className="eyebrow"><span /> {project.category}</p>
+                  <h1>{project.detailTitle}</h1>
+                  <p className="section-lead">{project.description}</p>
+                  <dl className="project-facts">
+                    <div>
+                      <dt>Client</dt>
+                      <dd>{project.client}</dd>
+                    </div>
+                    <div>
+                      <dt>Year</dt>
+                      <dd>{project.year}</dd>
+                    </div>
+                    <div>
+                      <dt>Project type</dt>
+                      <dd>{project.category}</dd>
+                    </div>
+                    <div className="project-fact--scope">
+                      <dt>Scope listed in the company profile</dt>
+                      <dd>{project.scope}</dd>
+                    </div>
+                  </dl>
+                  <p className="project-source-note">
+                    Project reference details are based on the 2025 company profile.
+                  </p>
+                  <a className="text-link" href={pagePaths.contact}>
+                    Discuss a similar project <ArrowIcon />
+                  </a>
+                </div>
               </div>
             </div>
           </section>
@@ -558,8 +678,47 @@ function App() {
                 <p>Selected organizations listed among our major clients.</p>
               </div>
               <ul className="client-list reveal">
-                {clients.map((client) => <li key={client}>{client}</li>)}
+                {clients.map((client) => (
+                  <li key={client}>
+                    <button
+                      className="client-button"
+                      type="button"
+                      aria-pressed={selectedClient === client}
+                      aria-controls="selected-client-info"
+                      onClick={() => setSelectedClient((current) => current === client ? null : client)}
+                    >
+                      {client}
+                    </button>
+                  </li>
+                ))}
               </ul>
+              <div id="selected-client-info" className="selected-client-region" aria-live="polite">
+                {selectedClient && (
+                  <aside className="selected-client-panel">
+                    <div>
+                      <p className="eyebrow"><span /> Major client reference</p>
+                      <h2>{selectedClient}</h2>
+                      <p>
+                        This organization is named among Platinum Stone Limited’s major clients
+                        in the 2025 company profile.
+                      </p>
+                      {selectedClientProject && (
+                        <a className="text-link" href={`/projects/${selectedClientProject.slug}`}>
+                          View related project: {selectedClientProject.title} <ArrowIcon />
+                        </a>
+                      )}
+                    </div>
+                    <button
+                      className="client-panel-close"
+                      type="button"
+                      aria-label="Close client details"
+                      onClick={() => setSelectedClient(null)}
+                    >
+                      ×
+                    </button>
+                  </aside>
+                )}
+              </div>
             </div>
           </section>
         )}

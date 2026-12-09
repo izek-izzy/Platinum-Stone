@@ -8,8 +8,9 @@ profile supplied for the project.
 
 The site is a client-side application with separate routes for Home (`/`), About
 (`/about`), Services (`/services`), Projects (`/projects`), Clients (`/clients`),
-and Contact (`/contact`). Configure the production host to serve `index.html` for
-these routes so direct links and browser refreshes continue to work.
+and Contact (`/contact`). Each project also has its own detail route under
+`/projects/<project-slug>`. Configure the production host to serve `index.html`
+for these routes so direct links and browser refreshes continue to work.
 
 ## Getting started
 
