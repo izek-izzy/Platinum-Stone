@@ -1,6 +1,8 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import './App.css'
 
+const publicAsset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
+
 const services = [
   {
     number: '01',
@@ -31,7 +33,7 @@ const services = [
 const projects = [
   {
     slug: 'manyeta-health-post',
-    image: '/images/health-post.jpg',
+    image: publicAsset('/images/health-post.jpg'),
     imageAlt: 'Completed community health post',
     category: 'Community infrastructure',
     title: 'Manyeta Health Post',
@@ -44,7 +46,7 @@ const projects = [
   },
   {
     slug: 'water-scheme',
-    image: '/images/water-scheme.jpg',
+    image: publicAsset('/images/water-scheme.jpg'),
     imageAlt: 'Water scheme construction and supply work',
     category: 'Water & sanitation',
     title: 'Water scheme supply & construction',
@@ -57,7 +59,7 @@ const projects = [
   },
   {
     slug: 'mwami-hospital-water-works',
-    image: '/images/water-tower.jpg',
+    image: publicAsset('/images/water-tower.jpg'),
     imageAlt: 'Elevated water tank and supporting tower',
     category: 'Water infrastructure',
     title: 'Pumps & borehole rehabilitation',
@@ -401,7 +403,7 @@ function App() {
             <section className="hero" aria-labelledby="hero-title">
               <img
                 className="hero-image"
-                src="/images/site-construction.jpg"
+                src={publicAsset('/images/site-construction.jpg')}
                 alt="Platinum Stone construction team at work on a building project"
                 fetchPriority="high"
               />
@@ -468,7 +470,7 @@ function App() {
                 <div className="about-visual reveal">
                   <img
                     className="about-photo"
-                    src="/images/planning.jpg"
+                    src={publicAsset('/images/planning.jpg')}
                     alt="Construction planning materials and a hard hat"
                     loading="lazy"
                   />
