@@ -195,18 +195,29 @@ function ServiceIcon({ kind }: { kind: string }) {
   )
 }
 
+const basePath = import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL.replace(/\/$/, '')
+const withBasePath = (path: string) => `${basePath}${path || '/'}`
+
 const pagePaths = {
-  home: '/',
-  about: '/about',
-  services: '/services',
-  projects: '/projects',
-  clients: '/clients',
-  contact: '/contact',
+  home: withBasePath('/'),
+  about: withBasePath('/about'),
+  services: withBasePath('/services'),
+  projects: withBasePath('/projects'),
+  clients: withBasePath('/clients'),
+  contact: withBasePath('/contact'),
 } as const
 
 type Page = keyof typeof pagePaths
 
 type RouteState = { page: Page | null; project: Project | null }
+
+function normalizeLocationPath(pathname: string): string {
+  let normalizedPath = pathname.replace(/\/+$/, '') || '/'
+  if (basePath && (normalizedPath === basePath || normalizedPath.startsWith(`${basePath}/`))) {
+    normalizedPath = normalizedPath.slice(basePath.length) || '/'
+  }
+  return normalizedPath
+}
 
 const pageTitles: Record<Page, string> = {
   home: 'Platinum Stone Limited | Built on Trust',
@@ -218,13 +229,13 @@ const pageTitles: Record<Page, string> = {
 }
 
 function getPage(pathname: string): Page | null {
-  const normalizedPath = pathname.replace(/\/+$/, '') || '/'
-  const entry = Object.entries(pagePaths).find(([, path]) => path === normalizedPath)
+  const normalizedPath = normalizeLocationPath(pathname)
+  const entry = Object.entries(pagePaths).find(([, path]) => normalizeLocationPath(path) === normalizedPath)
   return entry ? (entry[0] as Page) : null
 }
 
 function getRoute(pathname: string): RouteState {
-  const normalizedPath = pathname.replace(/\/+$/, '') || '/'
+  const normalizedPath = normalizeLocationPath(pathname)
   const project = projects.find(({ slug }) => normalizedPath === `/projects/${slug}`)
   if (project) return { page: 'projects', project }
 
@@ -339,7 +350,7 @@ function App() {
     <div onClick={handleNavigation}>
       <header className={`site-header${menuOpen ? ' menu-open' : ''}`}>
         <div className="header-shell page-wrap">
-          <a className="brand" href="/" aria-label="Platinum Stone Limited home">
+          <a className="brand" href={pagePaths.home} aria-label="Platinum Stone Limited home">
             <BrandMark />
             <span className="brand-name">
               Platinum Stone
@@ -483,7 +494,7 @@ function App() {
                     and private sectors. We bring people, technical skills and dependable
                     delivery together to create real value.
                   </p>
-                  <a className="text-link" href="/about#values">
+                  <a className="text-link" href={`${pagePaths.about}#values`}>
                     What guides us <ArrowIcon />
                   </a>
                   <div className="about-details">
@@ -599,7 +610,7 @@ function App() {
                 {projects.map((item) => (
                   <a
                     className={`project-card ${item.className} reveal`}
-                    href={`/projects/${item.slug}`}
+                    href={withBasePath(`/projects/${item.slug}`)}
                     aria-label={`View project details: ${item.title}`}
                     key={item.slug}
                   >
@@ -703,7 +714,7 @@ function App() {
                         in the 2025 company profile.
                       </p>
                       {selectedClientProject && (
-                        <a className="text-link" href={`/projects/${selectedClientProject.slug}`}>
+                        <a className="text-link" href={withBasePath(`/projects/${selectedClientProject.slug}`)}>
                           View related project: {selectedClientProject.title} <ArrowIcon />
                         </a>
                       )}
@@ -768,7 +779,7 @@ function App() {
             <div className="page-wrap">
               <p className="eyebrow"><span /> Page not found</p>
               <h1>This page isn’t<br /><em>part of our story.</em></h1>
-              <a className="button button--gold" href="/">Return home <ArrowIcon /></a>
+              <a className="button button--gold" href={pagePaths.home}>Return home <ArrowIcon /></a>
             </div>
           </section>
         )}
@@ -776,7 +787,7 @@ function App() {
 
       <footer className="site-footer">
         <div className="page-wrap footer-main">
-          <a className="brand brand--footer" href="/" aria-label="Platinum Stone Limited home">
+          <a className="brand brand--footer" href={pagePaths.home} aria-label="Platinum Stone Limited home">
             <BrandMark />
             <span className="brand-name">
               Platinum Stone
@@ -784,7 +795,7 @@ function App() {
             </span>
           </a>
           <p>A history rich in value.<br />A future built to last.</p>
-          <a className="back-to-top" href="/">
+          <a className="back-to-top" href={pagePaths.home}>
             Back to home <span><ArrowIcon diagonal /></span>
           </a>
         </div>
