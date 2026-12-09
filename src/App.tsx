@@ -750,8 +750,9 @@ function App() {
                 </div>
                 <div className="contact-detail">
                   <span className="contact-label">Call us</span>
-                  <a href="tel:+260975643756">+260 975 643 756</a>
                   <a href="tel:+260977154248">+260 977 154 248</a>
+                  <a href="tel:+260975930798">+260 975 930 798</a>
+                  <a href="tel:+260977313696">+260 977 313 696</a>
                 </div>
                 <div className="contact-detail">
                   <span className="contact-label">Email us</span>
